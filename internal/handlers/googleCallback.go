@@ -22,7 +22,7 @@ func GoogleCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = tok
 
-	fmt.Fprintln(w, "Google login successful!")
+	//fmt.Fprintln(w, "Google login successful!")
 
 	client := conf.Client(r.Context(), tok)
  
