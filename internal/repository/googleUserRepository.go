@@ -16,7 +16,7 @@ func SaveGoogleUser(ctx context.Context, pool *pgxpool.Pool, user models.GoogleU
 	
 	INSERT into users(google_id, name, email) VALUES ($1, $2, $3) RETURNING id
 	`
-
+ 
 	var userID int
 
 	err := pool.QueryRow(ctx, query, user.ID, user.Name, user.Email).Scan(&userID)
@@ -25,7 +25,23 @@ func SaveGoogleUser(ctx context.Context, pool *pgxpool.Pool, user models.GoogleU
 
 	}
 	return userID, nil
-	
-
 }
 
+// my question is when will the data be saved and when do i need to retrieve it
+// the user id will be used to continue the login process
+func GetGoogleById(ctx context.Context,pool *pgxpool.Pool, googleID string) (int, error){
+
+	query := 
+	`
+	SELECT id FROM users WHERE google_id = $1
+	`
+
+	var userID int 
+
+	err := pool.QueryRow(ctx, query, googleID ).Scan(&userID)
+	if err != nil {
+		return 0, err
+
+	}
+	return userID, nil
+}
