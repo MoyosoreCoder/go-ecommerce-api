@@ -2,9 +2,9 @@ package repository
 
 import (
 	"context"
-
 	"github.com/MoyosoreCoder/go-ecommerce-api/internal/models"
 	"github.com/jackc/pgx/v5/pgxpool"
+
 )
 
 func SaveGoogleUser(ctx context.Context, pool *pgxpool.Pool, user models.GoogleUser) (int, error) {
@@ -27,7 +27,7 @@ func SaveGoogleUser(ctx context.Context, pool *pgxpool.Pool, user models.GoogleU
 	return userID, nil
 }
 
-// my question is when will the data be saved and when do i need to retrieve it
+
 // the user id will be used to continue the login process
 func GetGoogleById(ctx context.Context,pool *pgxpool.Pool, googleID string) (int, error){
 
