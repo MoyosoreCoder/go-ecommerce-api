@@ -21,15 +21,17 @@ func main() {
 		log.Fatal("Error loading .env file")
 	}
 
-	http.HandleFunc("/", homeHandler)
-	http.HandleFunc("/auth/google", handlers.GoogleLoginHandler)
-	http.HandleFunc("/auth/google/callback", handlers.GoogleCallbackHandler)
-
 	pool, err := database.ConnectDB()
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer pool.Close()
+
+	http.HandleFunc("/", homeHandler)
+	http.HandleFunc("/auth/google", handlers.GoogleLoginHandler)
+	http.HandleFunc("/auth/google/callback", handlers.GoogleCallbackHandler(pool))
+
+	
 
 	fmt.Println("Server is running at http://localhost:8080")
 
