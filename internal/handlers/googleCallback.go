@@ -18,13 +18,12 @@ func GoogleCallbackHandler(pool *pgxpool.Pool) http.HandlerFunc {
 		//get the code from login handler
 		code := r.URL.Query().Get(("code"))
 
-		//tok exchange
-		// is tok different from code?
+		//tok exchange for google handshake and confrimation
 		tok, err := conf.Exchange(r.Context(), code)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
 		}
-		_ = tok
 		client := conf.Client(r.Context(), tok)
 		_ = client
 
@@ -50,10 +49,17 @@ func GoogleCallbackHandler(pool *pgxpool.Pool) http.HandlerFunc {
 			http.Error(w, "Failed to decode Google user's profile ", http.StatusInternalServerError)
 			return 
 		}
-		//fmt.println name, id , email
-		//Use reposirory to save user
-		returned value := repository.SaveGoogleUser()
-	}
+		//instead of using fmt.println name, id , email
+		//save user to database from repository
+		databaseID, err := repository.SaveGoogleUser(r.Context(), pool, user)
 
-	
+		if err != nil {
+			http.Error(w, "Failed to save google user to database", http.StatusInternalServerError)
+		}
+
+		//after saving to database, we now have JWT confirmation,
+		// jwt allow users to keep log in without series of authorization attempt
+		services.GenerateJWT(databaseID)
+
+	}
 }
