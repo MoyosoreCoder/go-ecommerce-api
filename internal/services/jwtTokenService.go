@@ -6,18 +6,26 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-func GenerateJWT(userID int) (string, error) {
-	claims := jwt.MapClaims{
-		"user_id": userID,
-		"exp":     time.Now().Add(24 * time.Hour).Unix(),
-		"iat":     time.Now().Unix(),
-	}
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	secret := os.Getenv("JWT_SECRET")
-	tokenString, err := token.SignedString([]byte(secret))
-	if err != nil {
-		return "", err
-	}
-	return tokenString, nil
 
+type CustomClaims struct {
+	UserID int `json:"user_id"`
+	Role string `json:"role"`
+	jwt.RegisteredClaims
+}
+
+// generate jwt token using custom claims
+func GenerateJWT(userID int, role string, secretKey []byte) (string, error) {
+	claims:= CustomClaims{
+		UserID: userID,
+		Role: role,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
+			IssuedAt: jwt.NewNumericDate(time.Now()),
+			Issuer: "my-app",
+
+		},
+	}
+	token := jwt.NewWithClaims(jwt.SigningMethodES256, claims)
+	secretKey = []byte(os.Getenv("JWT_SECRET"))
+	return token.SignedString(secretKey)
 }
