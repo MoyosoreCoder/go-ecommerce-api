@@ -7,6 +7,24 @@ import (
 
 )
 
+// the user id will be used to continue the login process
+func GetGoogleById(ctx context.Context, pool *pgxpool.Pool, googleID string) (int, error){
+
+	query := 
+	`
+	SELECT id FROM users WHERE google_id = $1
+	`
+
+	var userID int 
+
+	err := pool.QueryRow(ctx, query, googleID ).Scan(&userID)
+	if err != nil {
+		return 0, err
+
+	}
+	return userID, nil
+}
+
 func SaveGoogleUser(ctx context.Context, pool *pgxpool.Pool, user models.GoogleUser) (int, error) {
 
 	// query string
@@ -28,20 +46,3 @@ func SaveGoogleUser(ctx context.Context, pool *pgxpool.Pool, user models.GoogleU
 }
 
 
-// the user id will be used to continue the login process
-func GetGoogleById(ctx context.Context,pool *pgxpool.Pool, googleID string) (int, error){
-
-	query := 
-	`
-	SELECT id FROM users WHERE google_id = $1
-	`
-
-	var userID int 
-
-	err := pool.QueryRow(ctx, query, googleID ).Scan(&userID)
-	if err != nil {
-		return 0, err
-
-	}
-	return userID, nil
-}
