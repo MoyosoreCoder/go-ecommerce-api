@@ -18,7 +18,7 @@ func GenerateJWT(userID int) (string, error) {
 	secretKey := []byte(os.Getenv("JWT_SECRET"))
 	if len(secretKey) == 0 {
 		return "", errors.New("No jwt secret configured")
- 
+
 	}
 	claims := CustomClaims{
 		UserID: userID,
@@ -29,6 +29,6 @@ func GenerateJWT(userID int) (string, error) {
 		},
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	
+
 	return token.SignedString(secretKey)
 }
