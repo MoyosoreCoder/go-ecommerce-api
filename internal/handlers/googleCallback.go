@@ -86,6 +86,5 @@ func GoogleCallbackHandler(pool *pgxpool.Pool) http.HandlerFunc {
 			"user_id": databaseID,
 		}
 		json.NewEncoder(w).Encode(googleJwtLoginResponse)
-	}
-		
+	}		
 }
