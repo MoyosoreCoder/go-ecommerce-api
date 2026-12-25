@@ -44,5 +44,3 @@ func SaveGoogleUser(ctx context.Context, pool *pgxpool.Pool, user models.GoogleU
 	}
 	return userID, nil
 }
-
-
